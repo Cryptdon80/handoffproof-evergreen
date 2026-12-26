@@ -37,7 +37,7 @@ jobs:
               dest = site / item.name
               if item.is_dir(): shutil.copytree(item, dest, dirs_exist_ok=True)
               else: shutil.copy2(item, dest)
-          idx=site/'index.html'; html=idx.read_text(); tag='<script src="https://cryptdon80.github.io/relay-lab/signature-studio.js?v=20261226" data-name="HandoffProof" data-mechanism="Evergreen Handoff Seal: save, export and share a real handover proof"></script>'; idx.write_text(html.replace('</body>',tag+'</body>') if '</body>' in html else html+tag); [print(p) for p in sorted(site.rglob('*'))]
+          idx=site/'index.html'; html=idx.read_text(); tag='<script src="https://cryptdon80.github.io/relay-lab/signature-studio.js?v=20261226next" data-name="HandoffProof" data-mechanism="Evergreen Handoff Seal: save, export and share a real handover proof"></script>'; idx.write_text(html.replace('</body>',tag+'</body>') if '</body>' in html else html+tag); [print(p) for p in sorted(site.rglob('*'))]
           PY
       - uses: actions/configure-pages@v5
         with:
