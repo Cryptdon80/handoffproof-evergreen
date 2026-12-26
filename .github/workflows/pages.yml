@@ -1,0 +1,47 @@
+name: Deploy GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip build to site root
+        run: |
+          python3 - <<'PY'
+          import zipfile, pathlib, shutil
+          src = pathlib.Path('_extract')
+          site = pathlib.Path('_site')
+          src.mkdir(exist_ok=True); site.mkdir(exist_ok=True)
+          zipfile.ZipFile('handoffproof-evergreen-20261226.zip').extractall(src)
+          indexes = sorted(src.rglob('index.html'), key=lambda p: (len(p.parts), str(p)))
+          print('index candidates:', indexes)
+          if not indexes: raise SystemExit('No index.html in zip')
+          root = indexes[0].parent
+          print('site root:', root)
+          for item in root.iterdir():
+              dest = site / item.name
+              if item.is_dir(): shutil.copytree(item, dest, dirs_exist_ok=True)
+              else: shutil.copy2(item, dest)
+          for p in sorted(site.rglob('*')): print(p)
+          PY
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
